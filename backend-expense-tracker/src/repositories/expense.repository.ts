@@ -26,6 +26,22 @@ export const expenseRepository = {
         });
     },
 
+
+    // Updates the fields of an existing expense.
+    update(id: number, data: {
+        amount: Prisma.Decimal;
+        description: string;
+        date: Date;
+        userId: number;
+        categoryId: number;
+    }) {
+        return prisma.expense.update({
+            where: { id },
+            data,
+        });
+    },
+
+
     // Retrieves all active expenses that belong to a specific user.
     findAllByUserId(userId: number) {
         return prisma.expense.findMany({
@@ -46,19 +62,22 @@ export const expenseRepository = {
         });
     },
 
-    // Updates the fields of an existing expense.
-    update(id: number, data: {
-        amount: Prisma.Decimal;
-        description: string;
-        date: Date;
-        userId: number;
-        categoryId: number;
-    }) {
-        return prisma.expense.update({
-            where: { id },
-            data,
+
+    // Sums the amounts of a user's active expenses between two dates.
+    // "from" is included, "to" is excluded.
+    async sumAmountBetween(userId: number, from: Date, to: Date){
+        const result = await prisma.expense.aggregate({
+            _sum: {amount: true},
+            where: {
+                userId,
+                isActive: true,
+                date: { gte: from, lt: to },
+            }
         });
+
+        return result._sum.amount;
     },
+
 
     // Performs a soft delete by marking the expense as inactive.
     delete(id: number) {

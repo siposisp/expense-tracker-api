@@ -12,6 +12,7 @@ expenseRouter.use(authMiddleware);
 
 expenseRouter.post("/", validate(createExpenseSchema), expenseController.create);
 expenseRouter.get("/", expenseController.getAll);
+expenseRouter.get("/summary", expenseController.getSummary);
 expenseRouter.get("/:id", expenseController.getById);
 expenseRouter.put("/:id", validate(updateExpenseSchema), expenseController.update);
 expenseRouter.delete("/:id", expenseController.delete);

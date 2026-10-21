@@ -28,21 +28,6 @@ export const expenseService = {
         return expenseRepository.create(data);
     },
 
-    // Finds an active expense by its unique ID.
-    async getById(id: number) {
-        const expense = await expenseRepository.findById(id);
-
-        if (!expense || !expense.isActive) {
-            throw new Error("Expense not found");
-        }
-
-        return expense;
-    },
-
-    // Retrieves all active expenses that belong to a specific user.
-    async getAll(userId: number) {
-        return expenseRepository.findAllByUserId(userId);
-    },
 
     // Updates an expense only if it exists and is currently active.
     async update(id: number, data: ExpenseData) {
@@ -54,6 +39,49 @@ export const expenseService = {
 
         return expenseRepository.update(id, data);
     },
+
+
+    // Finds an active expense by its unique ID.
+    async getById(id: number) {
+        const expense = await expenseRepository.findById(id);
+
+        if (!expense || !expense.isActive) {
+            throw new Error("Expense not found");
+        }
+
+        return expense;
+    },
+
+
+    // Retrieves all active expenses that belong to a specific user.
+    async getAll(userId: number) {
+        return expenseRepository.findAllByUserId(userId);
+    },
+
+
+    // Calculates the dashboard summary: month total, today's total and daily average.
+    async getSummary(userId: number) {
+        const now = new Date();
+        const year = now.getUTCFullYear();
+        const month = now.getUTCMonth();
+        const day = now.getUTCDate();
+
+        const monthStart = new Date(Date.UTC(year, month, 1));
+        const NextMonthStart = new Date(Date.UTC(year, month + 1, 1));
+        const todayStart = new Date(Date.UTC(year, month, day));
+        const tomorrowStart = new Date(Date.UTC(year, month, day + 1));
+
+        const monthSum = await expenseRepository.sumAmountBetween(userId, monthStart, NextMonthStart);
+        const monthTotal = Number(monthSum ?? 0);
+
+        const dailySum = await expenseRepository.sumAmountBetween(userId, todayStart, tomorrowStart);
+        const todayTotal = Number(dailySum ?? 0);
+
+        const dailyAverage = monthTotal / day;
+
+        return {monthTotal, todayTotal, dailyAverage,};
+    },
+
 
     // Performs a soft delete only if the expense exists and is active.
     async delete(id: number) {

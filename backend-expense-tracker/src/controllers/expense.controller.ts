@@ -34,6 +34,25 @@ export const expenseController = {
         }
     },
 
+
+    // Updates an existing expense using the provided request data.
+    async update(req: AuthenticatedRequest, res: Response) {
+        try {
+            const id = Number(req.params.id);
+
+            const expense = await expenseService.update(id, req.body);
+
+            return res.status(200).json(expense);
+
+        } catch (error) {
+            if (error instanceof Error) {
+                return res.status(400).json({ error: error.message });
+            }
+            return res.status(500).json({ error: "Internal server error" });
+        }
+    },
+
+
     // Retrieves all expenses that belong to the authenticated user.
     async getAll(req: AuthenticatedRequest, res: Response) {
         try {
@@ -68,14 +87,15 @@ export const expenseController = {
         }
     },
 
-    // Updates an existing expense using the provided request data.
-    async update(req: AuthenticatedRequest, res: Response) {
-        try {
-            const id = Number(req.params.id);
 
-            const expense = await expenseService.update(id, req.body);
+    // Returns the summary numbers shown in the dashboard cards.
+    async getSummary(req: AuthenticatedRequest, res: Response) {
+        try{
+            const id = Number(req.user!.id);
 
-            return res.status(200).json(expense);
+            const summary = await expenseService.getSummary(id);
+
+            return res.status(200).json(summary);
 
         } catch (error) {
             if (error instanceof Error) {
@@ -84,6 +104,7 @@ export const expenseController = {
             return res.status(500).json({ error: "Internal server error" });
         }
     },
+
 
     // Deletes an expense by its ID.
     async delete(req: AuthenticatedRequest, res: Response) {
