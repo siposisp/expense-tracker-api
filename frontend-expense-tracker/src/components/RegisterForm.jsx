@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { register } from "../api/auth";
 import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function Form() {
     // Status for each field of the form
@@ -9,6 +10,7 @@ export default function Form() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate();
 
@@ -61,24 +63,26 @@ export default function Form() {
                             required
                         />
                     </div>
+
                     <div className='mt-3'>
                         <label className='text-lg font-medium'>Contraseña</label>
-                        <input
-                            className='w-full border-2 border-gray-200 rounded-xl p-4 mt-1 bg-transparent'
-                            placeholder='Ingresa tu contraseña'
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <div className='mt-8 flex justify-center items-center'>
-                        <div>
+                        <div className='relative mt-1'>
                             <input
-                                type="checkbox"
-                                id='remember'
+                                className='w-full border-2 border-gray-100 rounded-xl p-4 pr-12 bg-transparent'
+                                placeholder='Ingresa tu contraseña'
+                                type={showPassword ? 'text' : 'password'}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
                             />
-                            <label className='ml-1.5 font-medium text-base' htmlFor="remember">Recordar por 30 días</label>
+                            <button
+                                type='button'
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                className='absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600'
+                            >
+                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                            </button>
                         </div>
                     </div>
 
