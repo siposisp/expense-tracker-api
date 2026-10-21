@@ -3,16 +3,12 @@ import { Home, Receipt, LayoutGrid, BarChart3, Settings, LogOut } from 'lucide-r
 
 // "to: null" means that this page does not yet exist
 const navItems = [
-    { label: 'Inicio', icon: Home, to: null },
+    { label: 'Inicio', icon: Home, to: '/expenses/summary' },
     { label: 'Gastos', icon: Receipt, to: '/expenses' },
     { label: 'Categorías', icon: LayoutGrid, to: null },
     { label: 'Reportes', icon: BarChart3, to: null },
     { label: 'Configuración', icon: Settings, to: null },
 ];
-
-
-
-
 
 
 function Sidebar() {
@@ -54,6 +50,7 @@ function Sidebar() {
                         <NavLink
                             key={item.label}
                             to={item.to}
+                            end
                             className={({ isActive }) =>
                                 `flex items-center gap-3 px-4 py-3 rounded-2xl font-medium transition-colors ${
                                     isActive
