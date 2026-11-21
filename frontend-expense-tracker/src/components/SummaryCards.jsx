@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import StatCard from "./StatCard";
 import { getExpenseSummary } from '../api/expenses';
-import { formatCurrency } from '../utils/Format';
+import { formatCurrency } from '../utils/format';
 
 export default function SummaryCards() {
     const [summary, setSummary] = useState(null);

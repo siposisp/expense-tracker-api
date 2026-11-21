@@ -28,19 +28,23 @@ export const expenseRepository = {
 
 
     // Updates the fields of an existing expense.
-    update(id: number, data: {
+    async update(id: number, userId: number, data: {
         amount: Prisma.Decimal;
         description: string;
         date: Date;
-        userId: number;
         categoryId: number;
     }) {
-        return prisma.expense.update({
-            where: { id },
+        const [expense] = await prisma.expense.updateManyAndReturn({
+            where: {
+                id,
+                userId,
+                isActive: true,
+            },
             data,
         });
-    },
 
+        return expense;
+    },
 
     // Retrieves all active expenses that belong to a specific user.
     findAllByUserId(userId: number) {
@@ -56,9 +60,13 @@ export const expenseRepository = {
     },
 
     // Finds an expense by its unique ID.
-    findById(id: number) {
+     findById(id: number, userId: number) {
         return prisma.expense.findUnique({
-            where: { id },
+            where: {
+                id,
+                userId,
+                isActive: true,
+            },
         });
     },
 
@@ -80,13 +88,16 @@ export const expenseRepository = {
 
 
     // Performs a soft delete by marking the expense as inactive.
-    delete(id: number) {
-        return prisma.expense.update({
-            where: { id },
+    delete(id: number, userId: number) {
+        return prisma.expense.updateMany({
+            where: {
+                id,
+                userId,
+                isActive: true,
+            },
             data: {
                 isActive: false,
             },
         });
     },
-
 };

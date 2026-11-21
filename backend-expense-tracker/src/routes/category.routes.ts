@@ -10,16 +10,8 @@ const categoryRouter = Router();
 
 // Any authenticated user can view categories
 categoryRouter.get("/", categoryController.getAll);
-
-categoryRouter.get(
-    "/name/:name",
-    categoryController.getCategoryByName
-);
-
-categoryRouter.get(
-    "/:id",
-    categoryController.getCategoryById
-);
+categoryRouter.get("/name/:name", categoryController.getCategoryByName);
+categoryRouter.get("/:id", categoryController.getCategoryById);
 
 // Only administrators can manage categories
 categoryRouter.post(

@@ -30,26 +30,14 @@ export const expenseService = {
 
 
     // Updates an expense only if it exists and is currently active.
-    async update(id: number, data: ExpenseData) {
-        const existingExpense = await expenseRepository.findById(id);
-
-        if (!existingExpense || !existingExpense.isActive) {
-            throw new Error("Expense does not exist");
-        }
-
-        return expenseRepository.update(id, data);
+    update(id: number, userId: number, data: Omit<ExpenseData, "userId">) {
+        return expenseRepository.update(id, userId, data);
     },
 
 
     // Finds an active expense by its unique ID.
-    async getById(id: number) {
-        const expense = await expenseRepository.findById(id);
-
-        if (!expense || !expense.isActive) {
-            throw new Error("Expense not found");
-        }
-
-        return expense;
+    getById(id: number, userId: number) {
+        return expenseRepository.findById(id, userId);
     },
 
 
@@ -84,13 +72,9 @@ export const expenseService = {
 
 
     // Performs a soft delete only if the expense exists and is active.
-    async delete(id: number) {
-        const existingExpense = await expenseRepository.findById(id);
+    async delete(id: number, userId: number) {
+        const result = await expenseRepository.delete(id, userId);
 
-        if (!existingExpense || !existingExpense.isActive) {
-            throw new Error("Expense does not exist");
-        }
-
-        return expenseRepository.delete(id);
+        return result.count > 0;
     },
 };

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Receipt } from 'lucide-react';
 import { getExpenses } from '../api/expenses';
-import { formatCurrency, formatDate } from '../utils/Format';
+import { formatCurrency, formatDate } from '../utils/format';
 
 export default function ExpenseList() {
     const [expenses, setExpenses] = useState([]);

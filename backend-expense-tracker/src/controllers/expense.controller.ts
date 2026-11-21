@@ -39,15 +39,18 @@ export const expenseController = {
     async update(req: AuthenticatedRequest, res: Response) {
         try {
             const id = Number(req.params.id);
+            const expense = await expenseService.update(id, req.user!.id, req.body);
 
-            const expense = await expenseService.update(id, req.body);
+            if (!expense) {
+                return res.status(404).json({ error: "Expense not found" });
+            }
 
             return res.status(200).json(expense);
-
         } catch (error) {
             if (error instanceof Error) {
                 return res.status(400).json({ error: error.message });
             }
+
             return res.status(500).json({ error: "Internal server error" });
         }
     },
@@ -74,19 +77,21 @@ export const expenseController = {
     async getById(req: AuthenticatedRequest, res: Response) {
         try {
             const id = Number(req.params.id);
+            const expense = await expenseService.getById(id, req.user!.id);
 
-            const expense = await expenseService.getById(id);
+            if (!expense) {
+                return res.status(404).json({ error: "Expense not found" });
+            }
 
             return res.status(200).json(expense);
-
         } catch (error) {
             if (error instanceof Error) {
                 return res.status(404).json({ error: error.message });
             }
+
             return res.status(500).json({ error: "Internal server error" });
         }
     },
-
 
     // Returns the summary numbers shown in the dashboard cards.
     async getSummary(req: AuthenticatedRequest, res: Response) {
@@ -110,17 +115,21 @@ export const expenseController = {
     async delete(req: AuthenticatedRequest, res: Response) {
         try {
             const id = Number(req.params.id);
+            const deleted = await expenseService.delete(id, req.user!.id);
 
-            await expenseService.delete(id);
+            if (!deleted) {
+                return res.status(404).json({ error: "Expense not found" });
+            }
 
             return res.status(204).send();
-
         } catch (error) {
             if (error instanceof Error) {
                 return res.status(404).json({ error: error.message });
             }
+
             return res.status(500).json({ error: "Internal server error" });
         }
     },
+
 
 };
