@@ -1,5 +1,6 @@
 import type { Prisma } from "../generated/prisma/client.js";
 import { expenseRepository } from "../repositories/expense.repository.js";
+import { categoryService } from "./category.service.js";
 
 type ExpenseData = {
     amount: Prisma.Decimal;
@@ -8,6 +9,13 @@ type ExpenseData = {
     userId: number;
     categoryId: number;
 };
+
+const expenseCalendar = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Santiago",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+});
 
 /**
  * Expense Service
@@ -24,7 +32,13 @@ type ExpenseData = {
 export const expenseService = {
 
     // Creates a new expense using the provided expense data.
-    createExpense(data: ExpenseData) {
+    async createExpense(data: ExpenseData) {
+        const category = await categoryService.getById(data.categoryId);
+
+        if (!category.isActive) {
+            throw new Error("La categoría seleccionada no está disponible.");
+        }
+
         return expenseRepository.create(data);
     },
 
@@ -48,28 +62,55 @@ export const expenseService = {
 
 
     // Calculates the dashboard summary: month total, today's total and daily average.
-    async getSummary(userId: number) {
-        const now = new Date();
-        const year = now.getUTCFullYear();
-        const month = now.getUTCMonth();
-        const day = now.getUTCDate();
+    async getSummary(userId: number, selectedMonth?: string) {
+        const parts = expenseCalendar.formatToParts(new Date());
+
+        const year = Number(parts.find((part) => part.type === "year")!.value);
+        const month = Number(parts.find((part) => part.type === "month")!.value) - 1;
+        const day = Number(parts.find((part) => part.type === "day")!.value);
 
         const monthStart = new Date(Date.UTC(year, month, 1));
-        const NextMonthStart = new Date(Date.UTC(year, month + 1, 1));
         const todayStart = new Date(Date.UTC(year, month, day));
         const tomorrowStart = new Date(Date.UTC(year, month, day + 1));
 
-        const monthSum = await expenseRepository.sumAmountBetween(userId, monthStart, NextMonthStart);
-        const monthTotal = Number(monthSum ?? 0);
+        const [monthSum, todaySum] = await Promise.all([
+            expenseRepository.sumAmountBetween(userId, monthStart, tomorrowStart),
+            expenseRepository.sumAmountBetween(userId, todayStart, tomorrowStart),
+        ]);
 
-        const dailySum = await expenseRepository.sumAmountBetween(userId, todayStart, tomorrowStart);
-        const todayTotal = Number(dailySum ?? 0);
+        const currentMonthTotal = Number(monthSum ?? 0);
+        const todayTotal = Number(todaySum ?? 0);
+        const dailyAverage = currentMonthTotal / day;
+        let monthTotal = currentMonthTotal;
 
-        const dailyAverage = monthTotal / day;
+        if (selectedMonth) {
+            const selectedYear = Number(selectedMonth.slice(0, 4));
+            const selectedMonthNumber = Number(selectedMonth.slice(5));
+            const selectedStart = new Date(
+                Date.UTC(selectedYear, selectedMonthNumber - 1, 1),
+            );
 
-        return {monthTotal, todayTotal, dailyAverage,};
+            if (selectedStart < monthStart) {
+                const selectedEnd = new Date(
+                    Date.UTC(selectedYear, selectedMonthNumber, 1),
+                );
+
+                const selectedSum = await expenseRepository.sumAmountBetween(
+                    userId,
+                    selectedStart,
+                    selectedEnd,
+                );
+
+                monthTotal = Number(selectedSum ?? 0);
+            }
+
+            if (selectedStart > monthStart) {
+                monthTotal = 0;
+            }
+        }
+
+        return { monthTotal, todayTotal, dailyAverage };
     },
-
 
     // Performs a soft delete only if the expense exists and is active.
     async delete(id: number, userId: number) {
@@ -77,4 +118,5 @@ export const expenseService = {
 
         return result.count > 0;
     },
+
 };

@@ -95,21 +95,25 @@ export const expenseController = {
 
     // Returns the summary numbers shown in the dashboard cards.
     async getSummary(req: AuthenticatedRequest, res: Response) {
-        try{
-            const id = Number(req.user!.id);
+        const month = req.query.month;
 
-            const summary = await expenseService.getSummary(id);
-
-            return res.status(200).json(summary);
-
-        } catch (error) {
-            if (error instanceof Error) {
-                return res.status(400).json({ error: error.message });
+        if (month !== undefined) {
+            if (typeof month !== "string" || !/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/.test(month)) {
+                return res.status(400).json({
+                    error: "Usa el formato AAAA-MM para el mes.",
+                });
             }
-            return res.status(500).json({ error: "Internal server error" });
+        }
+
+        try {
+            const summary = await expenseService.getSummary(req.user!.id, month);
+            return res.status(200).json(summary);
+        } catch {
+            return res.status(500).json({
+                error: "No se pudo cargar el resumen.",
+            });
         }
     },
-
 
     // Deletes an expense by its ID.
     async delete(req: AuthenticatedRequest, res: Response) {

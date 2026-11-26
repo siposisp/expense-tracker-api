@@ -1,22 +1,44 @@
-
-import { useState, useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
-import { Menu } from 'lucide-react';
-import Sidebar from './Sidebar';
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
+import Sidebar from "./Sidebar";
+import ExpenseDialog from "./ExpenseDialog";
 
 function Layout() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+    const [expenseVersion, setExpenseVersion] = useState(0);
     const location = useLocation();
 
-     // Cierra el menú móvil cada vez que cambia la ruta
     useEffect(() => {
         setMenuOpen(false);
     }, [location.pathname]);
 
-    return (
-        <div className="flex flex-col min-h-screen bg-gray-100">
+    function openExpenseDialog() {
+        setExpenseDialogOpen(true);
+    }
 
-            {/* Botón hamburguesa para móviles */}
+    function closeExpenseDialog() {
+        setExpenseDialogOpen(false);
+    }
+
+    function handleExpenseSaved() {
+        setExpenseVersion((version) => version + 1);
+    }
+
+    let expenseDialog = null;
+
+    if (expenseDialogOpen) {
+        expenseDialog = (
+            <ExpenseDialog
+                onClose={closeExpenseDialog}
+                onSaved={handleExpenseSaved}
+            />
+        );
+    }
+
+    return (
+        <div className="flex min-h-screen flex-col bg-gray-100">
             <header className="flex p-4 md:hidden">
                 <button
                     type="button"
@@ -30,21 +52,19 @@ function Layout() {
             </header>
 
             <div className="flex flex-1 gap-6 p-3 md:p-6">
-
-                {/* Sidebar de escritorio: el ancho lo define este contenedor */}
                 <div className="hidden w-70 shrink-0 md:block">
                     <Sidebar />
                 </div>
 
                 <main className="min-w-0 flex-1">
-                    <Outlet />
+                    <Outlet context={{ openExpenseDialog, expenseVersion }} />
                 </main>
             </div>
 
-            {/* Menú desplegable en móviles */}
+            {expenseDialog}
+
             {menuOpen && (
                 <div className="fixed inset-0 z-50 md:hidden">
-
                     <button
                         type="button"
                         className="absolute inset-0 h-full w-full bg-black/45"

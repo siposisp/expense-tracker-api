@@ -5,14 +5,19 @@ import { formatCurrency, formatDate } from '../utils/format';
 
 export default function ExpenseList() {
     const [expenses, setExpenses] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState(false);
 
     useEffect(() => {
         getExpenses()
             .then((data) => setExpenses(data))
-            .catch((error) => console.error("Error cargando expenses:", error))
+            .catch(() => setLoadError(true))
             .finally(() => setLoading(false));
     }, []);
+
+    if (loadError) {
+    return <p role="alert">No se pudieron cargar tus gastos.</p>;
+    }
 
     return (
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm">
