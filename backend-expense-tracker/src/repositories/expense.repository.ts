@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import type { ListExpensesQuery } from "../schemas/expense.schema.js";
 
 /**
  * Expense Repository
@@ -47,15 +48,21 @@ export const expenseRepository = {
     },
 
     // Retrieves all active expenses that belong to a specific user.
-    findAllByUserId(userId: number) {
+    findAllByUserId(userId: number, from: Date, to: Date, query: ListExpensesQuery) {
+        const where: Prisma.ExpenseWhereInput = {
+            userId,
+            isActive: true,
+            date: { gte: from, lt: to },
+        };
+
+        if (query.categoryId !== undefined) {
+            where.categoryId = { in: query.categoryId };
+        }
+
         return prisma.expense.findMany({
-            where: {
-                userId,
-                isActive: true,
-            },
-            include: {
-                category: true,
-            }
+            where,
+            include: { category: true },
+            orderBy: [{ [query.sortBy]: query.direction }, { id: "desc" }],
         });
     },
 
@@ -84,6 +91,28 @@ export const expenseRepository = {
         });
 
         return result._sum.amount;
+    },
+
+    async countDaysWithExpenses(userId: number, from: Date, to: Date) {
+        const expenses = await prisma.expense.findMany({
+            where: {
+                userId,
+                isActive: true,
+                date: {
+                    gte: from,
+                    lt: to,
+                },
+            },
+            select: {
+                date: true,
+            },
+        });
+
+        const daysWithExpenses = new Set(
+            expenses.map((expense) => expense.date.toISOString().slice(0, 10)),
+        );
+
+        return daysWithExpenses.size;
     },
 
 

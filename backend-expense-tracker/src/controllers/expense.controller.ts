@@ -1,6 +1,7 @@
 import type { Response } from "express";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
 import { expenseService } from "../services/expense.service.js";
+import { listExpensesQuerySchema } from "../schemas/expense.schema.js";
 
 /**
  * Expense Controller
@@ -58,18 +59,21 @@ export const expenseController = {
 
     // Retrieves all expenses that belong to the authenticated user.
     async getAll(req: AuthenticatedRequest, res: Response) {
+        const query = listExpensesQuerySchema.safeParse(req.query);
+
+        if (!query.success) {
+            return res.status(400).json({
+                error: "Los filtros de gastos no son válidos.",
+            });
+        }
+
         try {
-            const userId = req.user!.id;
-
-            const expenses = await expenseService.getAll(userId);
-
+            const expenses = await expenseService.getAll(req.user!.id, query.data);
             return res.status(200).json(expenses);
-
-        } catch (error) {
-            if (error instanceof Error) {
-                return res.status(404).json({ error: error.message });
-            }
-            return res.status(500).json({ error: "Internal server error" });
+        } catch {
+            return res.status(500).json({
+                error: "No se pudieron cargar los gastos.",
+            });
         }
     },
 

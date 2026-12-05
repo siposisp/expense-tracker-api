@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import StatCard from "./StatCard";
 import { getExpenseSummary } from "../api/expenses";
 import { formatCurrency } from "../utils/format";
-import { useOutletContext } from "react-router-dom";
 
 function showAmount(value) {
     if (value === undefined) {
@@ -13,7 +13,6 @@ function showAmount(value) {
 }
 
 export default function SummaryCards() {
-    const [month, setMonth] = useState("");
     const [summary, setSummary] = useState(null);
     const [error, setError] = useState("");
     const { expenseVersion } = useOutletContext();
@@ -21,7 +20,7 @@ export default function SummaryCards() {
     useEffect(() => {
         let active = true;
 
-        getExpenseSummary(month)
+        getExpenseSummary()
             .then((data) => {
                 if (active) {
                     setSummary(data);
@@ -37,40 +36,10 @@ export default function SummaryCards() {
         return () => {
             active = false;
         };
-    }, [month, expenseVersion]);
-
-    function changeMonth(value) {
-        if (value === month) {
-            return;
-        }
-
-        setSummary(null);
-        setError("");
-        setMonth(value);
-    }
+    }, [expenseVersion]);
 
     return (
         <section className="space-y-4">
-            <div className="flex flex-wrap items-end gap-3">
-                <label className="grid gap-1">
-                    Mes del total
-                    <input
-                        type="month"
-                        value={month}
-                        onChange={(event) => changeMonth(event.target.value)}
-                        className="rounded-xl border bg-white px-3 py-2"
-                    />
-                </label>
-
-                <button
-                    type="button"
-                    onClick={() => changeMonth("")}
-                    className="rounded-xl bg-white px-3 py-2 shadow-sm"
-                >
-                    Mes actual
-                </button>
-            </div>
-
             {error && <p role="alert">{error}</p>}
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
@@ -84,7 +53,7 @@ export default function SummaryCards() {
                     value={showAmount(summary?.todayTotal)}
                 />
                 <StatCard
-                    title="Promedio diario del mes actual"
+                    title="Promedio por día con gastos"
                     value={showAmount(summary?.dailyAverage)}
                 />
             </div>

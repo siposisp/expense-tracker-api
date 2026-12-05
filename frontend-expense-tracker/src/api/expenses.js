@@ -1,7 +1,12 @@
 import api from "./axios";
 
-export async function getExpenses() {
-    const response = await api.get("/expense");
+
+export async function getExpenses(params, signal) {
+    const response = await api.get("/expense", {
+        params,
+        paramsSerializer: { indexes: null },
+        signal,
+    });
     return response.data;
 }
 
@@ -17,10 +22,12 @@ export async function getExpenseSummary(month) {
     return response.data;
 }
 
-export async function getExpenseCategories() {
-    const response = await api.get("/category");
+
+export async function getExpenseCategories(signal) {
+    const response = await api.get("/category", { signal });
     return response.data;
 }
+
 
 export async function createExpense(data) {
     const response = await api.post("/expense", data);

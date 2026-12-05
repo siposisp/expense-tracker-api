@@ -188,6 +188,7 @@ export default function ExpenseDialog({ onClose, onSaved }) {
                                 name="date"
                                 type="date"
                                 value={expenseDate}
+                                max={getTodayDate()}
                                 onChange={(event) => setExpenseDate(event.target.value)}
                                 required
                                 className="min-w-0 flex-1 rounded-lg border p-2"

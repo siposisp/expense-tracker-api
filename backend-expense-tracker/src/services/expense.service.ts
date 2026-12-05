@@ -1,6 +1,7 @@
 import type { Prisma } from "../generated/prisma/client.js";
 import { expenseRepository } from "../repositories/expense.repository.js";
 import { categoryService } from "./category.service.js";
+import type { ListExpensesQuery } from "../schemas/expense.schema.js";
 
 type ExpenseData = {
     amount: Prisma.Decimal;
@@ -56,10 +57,32 @@ export const expenseService = {
 
 
     // Retrieves all active expenses that belong to a specific user.
-    async getAll(userId: number) {
-        return expenseRepository.findAllByUserId(userId);
-    },
+    async getAll(userId: number, query: ListExpensesQuery) {
+        const parts = expenseCalendar.formatToParts(new Date());
+        const year = Number(parts.find((part) => part.type === "year")!.value);
+        const month = Number(parts.find((part) => part.type === "month")!.value) - 1;
 
+        const currentMonthStart = new Date(Date.UTC(year, month, 1));
+        const [selectedYear, selectedMonth] = query.month?.split("-").map(Number) ?? [];
+        const monthStart = selectedYear !== undefined && selectedMonth !== undefined
+            ? new Date(Date.UTC(selectedYear, selectedMonth - 1, 1))
+            : currentMonthStart;
+
+        if (monthStart > currentMonthStart) {
+            return [];
+        }
+
+        const nextMonthStart = new Date(Date.UTC(
+            monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 1,
+        ));
+
+        return expenseRepository.findAllByUserId(
+            userId,
+            monthStart,
+            nextMonthStart,
+            query,
+        );
+    },
 
     // Calculates the dashboard summary: month total, today's total and daily average.
     async getSummary(userId: number, selectedMonth?: string) {
@@ -73,15 +96,22 @@ export const expenseService = {
         const todayStart = new Date(Date.UTC(year, month, day));
         const tomorrowStart = new Date(Date.UTC(year, month, day + 1));
 
-        const [monthSum, todaySum] = await Promise.all([
+        const [monthSum, todaySum, daysWithExpenses] = await Promise.all([
             expenseRepository.sumAmountBetween(userId, monthStart, tomorrowStart),
             expenseRepository.sumAmountBetween(userId, todayStart, tomorrowStart),
+            expenseRepository.countDaysWithExpenses(userId, monthStart, tomorrowStart),
         ]);
 
         const currentMonthTotal = Number(monthSum ?? 0);
         const todayTotal = Number(todaySum ?? 0);
-        const dailyAverage = currentMonthTotal / day;
+        let dailyAverage = 0;
+
+        if (daysWithExpenses > 0) {
+            dailyAverage = currentMonthTotal / daysWithExpenses;
+        }
+
         let monthTotal = currentMonthTotal;
+
 
         if (selectedMonth) {
             const selectedYear = Number(selectedMonth.slice(0, 4));

@@ -3,7 +3,7 @@ import { Calendar, Plus } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 import { getUser } from "../api/user";
 
-export function ExpenseHeaderActions() {
+export function ExpenseHeaderActions({ monthControl } = {}) {
     const { openExpenseDialog } = useOutletContext();
 
     const monthAndYear = new Intl.DateTimeFormat("es-CL", {
@@ -14,10 +14,12 @@ export function ExpenseHeaderActions() {
 
     return (
         <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 capitalize shadow-sm">
-                <Calendar size={20} aria-hidden="true" />
-                {monthAndYear}
-            </div>
+            {monthControl ?? (
+                <div className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 capitalize shadow-sm">
+                    <Calendar size={20} aria-hidden="true" />
+                    {monthAndYear}
+                </div>
+            )}
 
             <button
                 type="button"

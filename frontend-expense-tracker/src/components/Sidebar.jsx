@@ -5,7 +5,6 @@ import { Home, Receipt, LayoutGrid, BarChart3, Settings, LogOut } from 'lucide-r
 const navItems = [
     { label: 'Inicio', icon: Home, to: '/expenses/summary' },
     { label: 'Gastos', icon: Receipt, to: '/expenses' },
-    { label: 'Categorías', icon: LayoutGrid, to: null },
     { label: 'Reportes', icon: BarChart3, to: null },
     { label: 'Configuración', icon: Settings, to: null },
 ];
